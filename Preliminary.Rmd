@@ -1,0 +1,37 @@
+---
+title: "Work"
+output: html_document
+---
+```{r housing}
+housing <- read.csv("housing.csv")
+housing <- housing[complete.cases(housing),]
+summary(housing)
+
+housingModel <- lm(median_house_value ~ longitude + latitude + housing_median_age + total_rooms + total_bedrooms + population + households + median_income + median_house_value + ocean_proximity + ocean_proximity*housing_median_age, data = housing)
+
+summary(housingModel)
+```
+
+
+```{r}
+residuals <- resid(housingModel)
+fitted <- fitted(housingModel)
+```
+
+```{r, fig.width=8}
+pairs(housing[,c(1,2,3,4,5,6,7,8)])
+```
+
+```{r}
+plot(residuals ~ fitted, ylab="Residuals", xlab="Fitted")
+plot(residuals, ylab="Residuals", xlab="Observation number")
+for(i in c(1,2,3,4,5,6,7,8)){
+  plot(residuals ~ housing[,i], ylab="Residuals", xlab=names(housing)[i])
+}
+boxplot(residuals ~ housing$ocean_proximity, main="Residual vs Ocean Proximity", xlab="Ocean Proximity", ylab="Residuals")
+qqnorm(residuals)
+qqline(residuals)
+```
+
+
+```
